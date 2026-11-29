@@ -70,6 +70,7 @@ import { initExtensionBridge, showExtensionLinks, isEmbeddedByExtension } from "
 import { startVisit, entryPoint, checkUnpairedLater } from "./modules/usage.js";
 import { isIosDevice } from "./modules/peers.js";
 import { sweepStaleDecryptedFiles } from "./modules/diskDecrypt.js";
+import { armComputerPairingHint, initPhoneSiteLinkButton } from "./modules/pairingHints.js";
 
 // Initialize global uncaught error and promise rejection telemetry
 initGlobalErrorTracking();
@@ -82,6 +83,7 @@ initExtensionBridge();
 showExtensionLinks();
 // The Shortcut installs on the phone itself, so only iPhones and iPads are offered it there
 if (isIosDevice()) $("#phone-ios-shortcut-link")?.classList.remove("hidden");
+initPhoneSiteLinkButton();
 
 // Initialize File Upload handlers
 state.desktopFileUpload = setupFileUpload({
@@ -202,6 +204,8 @@ export async function startComputerSession(existingRoomId = null, sessionCreated
 
   show("computer");
   setupRealtimeChannel(state.roomId, "computer");
+  // A returning session or the extension's narrow side panel doesn't need the scanning hint
+  if (!isResume && !isEmbeddedByExtension()) armComputerPairingHint();
 }
 
 // Global handler for bridging Computer 2 to Computer 1's room

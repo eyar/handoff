@@ -141,6 +141,7 @@
         <h1 id="computer-title">Scan this with your phone.</h1>
         <div id="qr" class="qr" aria-label="Pairing QR code"></div>
         <p id="peer-status" class="status">Waiting for your phone…</p>
+        <p id="computer-pair-hint" class="pair-hint hidden" role="note">Open your phone’s <strong>Camera</strong> and point it at the code, then tap the link that appears. No app needed.</p>
         <div class="ios-shortcut-hint">
           <a href="/shortcut/" target="_blank" rel="noopener" id="ios-shortcut-link" class="shortcut-tip-link hidden">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true">
@@ -298,7 +299,14 @@
 
         <!-- Pair Card (shown while no computer is in the room) -->
         <div id="phone-pair-card" class="staged-connect-card hidden">
-          <p class="staged-card-prompt"><strong>Not connected yet.</strong> Scan the QR code on your computer or another phone, or scan this one from it.</p>
+          <p class="staged-card-prompt"><strong>Not connected yet.</strong> To send to a computer:</p>
+          <ol class="pair-steps">
+            <li>
+              On your computer, go to <strong>handoffdrop.app</strong>.
+              <button type="button" id="phone-send-site-link" class="pair-link-button">Send the link to your computer</button>
+            </li>
+            <li>Tap <strong>Scan a QR Code</strong> and point it at the code on that screen.</li>
+          </ol>
           <button type="button" id="phone-pair-scan-btn" class="primary staged-scan-btn full-width">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
@@ -307,7 +315,7 @@
             <span>Scan a QR Code</span>
           </button>
 
-          <div class="staged-or-divider"><span>or scan this from the other device</span></div>
+          <div class="staged-or-divider"><span>pairing with another phone? scan this from it</span></div>
 
           <div class="staged-qr-box">
             <div id="phone-pair-qr" class="staged-phone-qr"></div>

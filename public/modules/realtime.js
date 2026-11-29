@@ -12,8 +12,10 @@ import { sealChannel } from "./sealedBroadcast.js";
 import { notifyPairingChanged } from "./extensionBridge.js";
 import { presenceMeta, otherPeers } from "./peers.js";
 import { markPaired } from "./usage.js";
+import { hideComputerPairingHint } from "./pairingHints.js";
 
 export function onPhoneConnected() {
+  hideComputerPairingHint();
   $("#qr")?.classList.add("hidden");
   const title = $("#computer-title");
   if (title) title.textContent = "Connected to phone";
@@ -34,6 +36,7 @@ export function onPhoneConnected() {
 }
 
 export function onComputerConnected() {
+  hideComputerPairingHint();
   $("#qr")?.classList.add("hidden");
   const title = $("#computer-title");
   if (title) title.textContent = "Connected to computer";
