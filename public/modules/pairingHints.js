@@ -1,4 +1,4 @@
-// Nudges for visits that open on a QR code and get stuck there (see scratch/insights/2026-11-29.md):
+// Nudges for visits that open on a QR code and get stuck there, which usage counts show is common:
 // a computer showing its QR for a while with nobody scanning, and a phone that opened the site directly
 // with no computer showing a code yet.
 import { $ } from "./dom.js";
