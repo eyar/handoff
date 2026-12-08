@@ -12,8 +12,31 @@ const GUIDE_PATHS = new Set([
   "/computer-to-computer",
   "/iphone-to-android",
   "/iphone-to-pc",
-  "/send-to-any-computer"
+  "/send-to-any-computer",
+  "/snapdrop-alternative",
+  "/localsend-alternative"
 ]);
+
+// AI assistants that link to sites in their answers. Some strip the referrer but tag links instead
+// (ChatGPT adds ?utm_source=chatgpt.com), so both are checked.
+const AI_HOSTS = [
+  "chatgpt.com",
+  "chat.openai.com",
+  "perplexity.ai",
+  "claude.ai",
+  "copilot.microsoft.com",
+  "gemini.google.com",
+  "chat.deepseek.com",
+  "grok.com",
+  "meta.ai",
+  "chat.mistral.ai"
+];
+
+/** Whether a host is one of the AI assistants above or a subdomain of one (www.perplexity.ai). */
+export function isAiHost(host = "") {
+  const h = String(host).toLowerCase().replace(/^www\./, "");
+  return AI_HOSTS.some((ai) => h === ai || h.endsWith(`.${ai}`));
+}
 
 export function sizeBucket(bytes) {
   const MB = 1024 * 1024;
@@ -50,6 +73,7 @@ export function entryPoint({ params, referrer = "", host = "", embedded = false,
   try {
     ref = referrer ? new URL(referrer) : null;
   } catch (_) {}
+  if (isAiHost(params.get("utm_source")) || (ref && isAiHost(ref.host))) return "ai";
   if (!ref) return "direct";
   if (ref.host !== host) return "referral";
   return GUIDE_PATHS.has(ref.pathname.replace(/\/$/, "")) ? "guide" : "direct";

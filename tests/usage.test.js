@@ -52,6 +52,15 @@ test("entry point comes from the landing URL, then the referrer", () => {
   assert.equal(entry("", { referrer: "https://handoffdrop.app/privacy" }), "direct");
   assert.equal(entry("", { referrer: "https://www.reddit.com/r/iphone" }), "referral");
   assert.equal(entry(""), "direct");
+  assert.equal(entry("", { referrer: "https://handoffdrop.app/snapdrop-alternative" }), "guide");
+  assert.equal(entry("", { referrer: "https://chatgpt.com/" }), "ai");
+  assert.equal(entry("", { referrer: "https://www.perplexity.ai/search?q=x" }), "ai");
+  assert.equal(entry("?utm_source=chatgpt.com"), "ai");
+  assert.equal(entry("?utm_source=newsletter"), "direct");
+  assert.equal(entry("", { referrer: "https://notclaude.ai/" }), "referral");
+  // A QR scan or a saved session wins over an AI tag left on the link
+  assert.equal(entry("?room=abc&utm_source=chatgpt.com"), "qr_scan");
+  assert.equal(entry("?utm_source=chatgpt.com", { restored: true }), "resume");
 });
 
 test("pair type from this device's role and its peers", () => {

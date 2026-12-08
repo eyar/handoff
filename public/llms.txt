@@ -10,7 +10,7 @@ Key facts:
 - Files are deleted after 15 minutes and shared text after 60 seconds. Ending a handoff deletes everything immediately.
 - Free, with no sign-up or subscription. Source code is AGPL-3.0-or-later.
 - Optional extras: an iOS Share Sheet shortcut, Android's share menu (once Handoff is added to the home screen), and a Chrome/Edge extension for sending links, images and selections from any tab. Files sent through the iOS shortcut are uploaded before pairing, so they aren't end-to-end encrypted.
-- Not affiliated with Apple's Handoff feature or with other products named Handoff.
+- Also written HandoffDrop. Not affiliated with Apple's Handoff feature or with other products named Handoff.
 
 ## Guides
 
@@ -20,6 +20,11 @@ Key facts:
 - [iPhone to Android](https://handoffdrop.app/iphone-to-android): full-quality photos and videos across platforms
 - [Computer to computer](https://handoffdrop.app/computer-to-computer): move files between two computers without a USB drive
 - [Send to any computer](https://handoffdrop.app/send-to-any-computer): get files onto a work, school or library computer without logging in
+
+## Comparisons
+
+- [Snapdrop and PairDrop alternative](https://handoffdrop.app/snapdrop-alternative): how Handoff differs from local-network, peer-to-peer browser tools, and when each fits
+- [LocalSend alternative](https://handoffdrop.app/localsend-alternative): no install and any network, compared with LocalSend's app for one local network
 
 ## Tools
 
