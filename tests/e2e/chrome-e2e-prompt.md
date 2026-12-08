@@ -14,7 +14,7 @@ Ground rules:
 
 1. Open https://handoffdrop.app in a new tab (call it **Tab A**).
 2. Check: the headline "Send text & files without sending them to yourself." is visible, there is a **Start a handoff** button, and the pricing section shows **100% Free & Private (up to 1.5 GB)** with zero paywalls.
-3. Check the footer has links for iOS Shortcut, Privacy Policy, Terms & Conditions, Accessibility, a Diagnostics button, and a Guides row with six links.
+3. Check the footer has links for iOS Shortcut, Privacy Policy, Terms & Conditions, Accessibility, a Diagnostics button, and a Guides row with eight links (six guides plus "vs Snapdrop & PairDrop" and "vs LocalSend").
 4. Verify in DevTools that no Paddle script (`paddle.js`) is loaded into the DOM.
 
 ## 2. Start a handoff (Tab A)
@@ -101,7 +101,7 @@ Open each of these in a tab, one at a time, and check it loads (HTTP 200, no "no
 - https://handoffdrop.app/refunds.html
 - https://handoffdrop.app/accessibility.html
 - https://handoffdrop.app/shortcut/
-- https://handoffdrop.app/sitemap.xml (check it lists the six guide pages)
+- https://handoffdrop.app/sitemap.xml (check it lists the six guide pages and the two comparison pages)
 - https://handoffdrop.app/robots.txt (check it references the sitemap)
 
 ## 11. Diagnostics

@@ -93,7 +93,8 @@ header.site-header {
   text-align: center;
 }
 
-h1 {
+h1,
+.view-title {
   letter-spacing: -0.05em;
   font-size: clamp(2rem, 7vw, 3.2rem);
   line-height: 1.08;
@@ -1374,7 +1375,8 @@ textarea:focus-visible {
   display: none !important;
 }
 
-.phone h1 {
+.phone h1,
+.phone .view-title {
   font-size: clamp(1.8rem, 8vw, 2.6rem);
 }
 
@@ -2330,13 +2332,15 @@ body.maintenance-mode textarea {
     border-radius: 18px;
   }
 
-  h1 {
+  h1,
+  .view-title {
     font-size: 1.5rem;
     line-height: 1.15;
     margin: 0 0 8px;
   }
 
-  .phone h1 {
+  .phone h1,
+  .phone .view-title {
     font-size: 1.45rem;
     line-height: 1.15;
     margin: 0 0 6px;
@@ -2506,4 +2510,10 @@ body.maintenance-mode textarea {
   font-weight: 600;
   text-decoration: underline;
   text-align: left;
+}
+
+.guide-updated {
+  margin: -4px 0 18px;
+  font-size: 0.85rem;
+  color: #64748b;
 }

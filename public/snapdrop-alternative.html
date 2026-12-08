@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101828" />
+    <title>Snapdrop &amp; PairDrop Alternative: Handoff Compared | Handoff</title>
+    <meta name="description" content="How Handoff compares with Snapdrop and PairDrop for sending files between a phone and a computer in the browser: networks, encryption, storage, size limits and when each one is the better pick." />
+    <link rel="canonical" href="https://handoffdrop.app/snapdrop-alternative" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://handoffdrop.app/snapdrop-alternative" />
+    <meta property="og:title" content="Snapdrop &amp; PairDrop Alternative: Handoff Compared" />
+    <meta property="og:description" content="Handoff, Snapdrop and PairDrop all send files from the browser with no install. Here's how they differ and when each one fits." />
+    <meta property="og:site_name" content="Handoff" />
+    <meta property="og:image" content="https://handoffdrop.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Handoff: send files and text between your phone and any computer by scanning a QR code." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://handoffdrop.app/og-image.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://handoffdrop.app/snapdrop-alternative",
+          "name": "Snapdrop & PairDrop Alternative: Handoff Compared",
+          "datePublished": "2026-12-08",
+          "dateModified": "2026-12-08",
+          "about": { "@id": "https://handoffdrop.app/#app" },
+          "publisher": { "@type": "Organization", "name": "Handoff", "url": "https://handoffdrop.app/" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Do I need to be on the same Wi-Fi to use Snapdrop, PairDrop or Handoff?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Snapdrop finds devices on the same local network. PairDrop does too, and can also connect devices on different networks once you pair them with a code or join a public room; those transfers go through a relay (TURN) server. Handoff always works over the internet, so the phone can be on mobile data and the computer on any Wi-Fi, with no pairing code beyond scanning one QR code."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is Handoff peer-to-peer like Snapdrop and PairDrop?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Snapdrop and PairDrop send files directly between browsers with WebRTC when they can. Handoff encrypts each file in the browser (AES-256-GCM) and uploads the encrypted copy to temporary storage, where it is deleted after 15 minutes. The key stays in the QR link, so the server only ever holds data it can't read."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Who owns Snapdrop now?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Snapdrop.net was acquired by LimeWire in 2025. The original open-source Snapdrop code is still on GitHub, and PairDrop is a separately maintained open-source fork of it."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "When is PairDrop or Snapdrop the better choice?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "When both devices are on the same network and you're sending something very large, a direct peer-to-peer transfer avoids uploading and downloading through a server and has no fixed per-file limit. PairDrop is also a good fit if you want devices to stay paired permanently or want to host the service yourself."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="legal-shell">
+      <nav class="legal-nav-bar" aria-label="Main Navigation">
+        <a href="/" class="nav-back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Handoff</span>
+        </a>
+      </nav>
+
+      <article class="legal-card">
+        <header class="legal-header">
+          <p class="kicker">Comparison</p>
+          <h1>Snapdrop &amp; PairDrop Alternative: How Handoff Compares</h1>
+          <p class="guide-intro">Snapdrop, PairDrop and Handoff all move files between devices from a web browser, with no app to install. The difference is how they connect: Snapdrop and PairDrop look for devices on your network and send files directly between them, while Handoff pairs with a QR code and works over any internet connection, end-to-end encrypted.</p>
+          <p class="guide-updated">Updated <time datetime="2026-12-08">December 8, 2026</time></p>
+          <a class="guide-cta" href="/">Start a handoff</a>
+        </header>
+
+        <div class="legal-content">
+          <h2>The short answer</h2>
+          <ul>
+            <li><strong>Both devices on the same Wi-Fi, sending something huge?</strong> PairDrop is a good pick. Files go straight from one device to the other.</li>
+            <li><strong>Phone on mobile data, a work or school computer, or a network that blocks local discovery?</strong> Handoff. Scan one QR code and it works over any connection.</li>
+            <li><strong>Want devices to stay paired for next time, or to run it on your own server?</strong> PairDrop.</li>
+            <li><strong>Want text to sync as you type, iPhone photos converted to JPG, or a file waiting for the other device for a few minutes?</strong> Handoff.</li>
+          </ul>
+
+          <h2>Side by side</h2>
+          <div class="legal-table-wrap">
+            <table class="legal-table">
+              <thead><tr><th scope="col"></th><th scope="col">Snapdrop</th><th scope="col">PairDrop</th><th scope="col">Handoff</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Install needed</th><td>No, browser</td><td>No, browser</td><td>No, browser</td></tr>
+                <tr><th scope="row">How devices find each other</th><td>Automatically, on the same network</td><td>Automatically on the same network; a pairing code or public room otherwise</td><td>Scan a QR code</td></tr>
+                <tr><th scope="row">Different networks (e.g. phone on 5G)</th><td>Not in the original design</td><td>Yes, after pairing, through a relay server</td><td>Yes, always</td></tr>
+                <tr><th scope="row">How files travel</th><td>Directly between devices (WebRTC)</td><td>Directly when possible, otherwise through a relay</td><td>Encrypted in the browser, then through temporary storage</td></tr>
+                <tr><th scope="row">Encryption</th><td>WebRTC transport encryption (LimeWire’s version also advertises end-to-end encryption)</td><td>WebRTC transport encryption</td><td>End-to-end, AES-256-GCM; the key never reaches the server</td></tr>
+                <tr><th scope="row">Both devices open at the same time</th><td>Yes</td><td>Yes</td><td>No, a file waits up to 15 minutes</td></tr>
+                <tr><th scope="row">Per-file size limit</th><td>None documented</td><td>None documented</td><td>1.5 GB</td></tr>
+                <tr><th scope="row">Text and links</th><td>Yes, as messages</td><td>Yes, as messages</td><td>Yes, syncs live as you type</td></tr>
+                <tr><th scope="row">iPhone HEIC photos</th><td>Sent as they are</td><td>Sent as they are</td><td>Converted to JPG for Windows</td></tr>
+                <tr><th scope="row">Remembers paired devices</th><td>No</td><td>Yes</td><td>No, each handoff is temporary</td></tr>
+                <tr><th scope="row">Open source</th><td>Original code on GitHub; snapdrop.net is now run by LimeWire</td><td>Yes</td><td>Yes, AGPL</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Details for Snapdrop and PairDrop come from their own documentation as of December 2026 and can change. Check their sites for the latest.</p>
+
+          <h2>Why Handoff doesn't depend on your network</h2>
+          <p>Local discovery is what makes Snapdrop feel instant at home, and also why it fails elsewhere: guest Wi-Fi, office networks, school networks and mobile data usually keep devices from seeing each other. PairDrop solves this with pairing codes and a relay server. Handoff skips discovery entirely. The QR code carries both the room and the encryption key, so any two devices with internet access can pair, and the server only relays data it can't decrypt.</p>
+
+          <h2>The trade-off</h2>
+          <p>Because Handoff sends each file through temporary storage instead of straight to the other device, a file has to upload before it can download. On a fast home network with a multi-gigabyte file, a direct transfer with PairDrop will usually finish sooner and has no size cap. In return, Handoff works on networks where direct transfers can't connect, and the other device doesn't have to be open at that exact moment.</p>
+
+          <h2>Frequently Asked Questions</h2>
+          <h3>Do I need to be on the same Wi-Fi?</h3>
+          <p>For Snapdrop, yes. PairDrop can connect across networks once you pair devices or join a public room. Handoff never needs a shared network: your phone can be on 5G while your computer is on office Wi-Fi.</p>
+          <h3>Is Handoff peer-to-peer?</h3>
+          <p>No. Each file is encrypted on your device with AES-256-GCM and uploaded to temporary storage, then deleted after 15 minutes (or as soon as you end the handoff). The key is carried only in the QR link, so the server can't read anything it stores.</p>
+          <h3>Who owns Snapdrop now?</h3>
+          <p>Snapdrop.net was acquired by LimeWire in 2025. The original open-source code is still on GitHub, and PairDrop is a separately maintained fork of it.</p>
+          <h3>When is PairDrop or Snapdrop the better choice?</h3>
+          <p>On the same network with very large files, or when you want devices to stay paired, or to host it yourself. Handoff is the better fit when the devices are on different networks or you're using a computer you don't control.</p>
+
+          <div class="guide-cta-row">
+            <a class="guide-cta" href="/">Start a handoff</a>
+          </div>
+
+          <h2>More guides</h2>
+          <ul>
+            <li><a href="/localsend-alternative">Handoff compared with LocalSend</a></li>
+            <li><a href="/airdrop-for-windows">AirDrop from iPhone to Windows</a></li>
+            <li><a href="/iphone-to-pc">Send photos from your iPhone to your Windows PC</a></li>
+            <li><a href="/android-to-mac">Send files from your Android phone to your Mac</a></li>
+            <li><a href="/computer-to-computer">Move files between two computers</a></li>
+          </ul>
+        </div>
+      </article>
+
+      <footer class="site-footer">
+        <div class="site-footer-links">
+          <a href="/">Home</a>
+          <span class="sep">·</span>
+          <a href="/privacy.html">Privacy Policy</a>
+          <span class="sep">·</span>
+          <a href="/terms.html">Terms &amp; Conditions</a>
+          <span class="sep">·</span>
+          <a href="/accessibility.html">Accessibility</a>
+        </div>
+        <p class="site-footer-copy">&copy; 2026 Handoff. Ephemeral, private device sharing.</p>
+      </footer>
+    </div>
+  </body>
+</html>

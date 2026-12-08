@@ -15,6 +15,13 @@
     <meta property="og:url" content="https://handoffdrop.app/" />
     <meta property="og:title" content="Handoff: Send Files from Your Phone to Any Computer" />
     <meta property="og:description" content="Send photos, files and text from your iPhone or Android to any computer. Scan a QR code. No app, no account. Free and end-to-end encrypted." />
+    <meta property="og:site_name" content="Handoff" />
+    <meta property="og:image" content="https://handoffdrop.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Handoff: send files and text between your phone and any computer by scanning a QR code." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://handoffdrop.app/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
@@ -27,7 +34,8 @@
           "@type": "WebApplication",
           "@id": "https://handoffdrop.app/#app",
           "name": "Handoff",
-          "alternateName": "handoffdrop.app",
+          "alternateName": ["HandoffDrop", "Handoff Drop", "handoffdrop.app"],
+          "disambiguatingDescription": "An independent, open-source web app at handoffdrop.app. Not affiliated with Apple's Handoff (Continuity) feature or with other products named Handoff.",
           "url": "https://handoffdrop.app/",
           "description": "Send photos, files and text between your phone and any computer by scanning a QR code. Works in the browser with no app or account, end-to-end encrypted, free and open source.",
           "applicationCategory": "UtilitiesApplication",
@@ -106,6 +114,14 @@
                 "@type": "Answer",
                 "text": "AirDrop only works between Apple devices that are near each other. Handoff works between any phone and any computer, over any network, without installing anything."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "Is this Apple's Handoff feature?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Handoff at handoffdrop.app (sometimes written HandoffDrop) is an independent, open-source web app. It isn't made by Apple and isn't related to the Handoff feature built into Apple devices, which only works between Apple devices signed in to the same Apple Account."
+              }
             }
           ]
         }
@@ -138,7 +154,7 @@
 
       <section id="computer" class="card computer hidden">
         <div class="topline"><p id="computer-kicker" class="kicker">Ready to pair</p><div class="topline-pills"><span id="computer-e2ee-badge" class="pill e2ee-badge hidden" title="End-to-End Encrypted (Zero-Knowledge AES-256-GCM for text and files sent from the app)">🔒 E2EE</span><span id="timer" class="pill"></span></div></div>
-        <h1 id="computer-title">Scan this with your phone.</h1>
+        <h2 id="computer-title" class="view-title">Scan this with your phone.</h2>
         <div id="qr" class="qr" aria-label="Pairing QR code"></div>
         <p id="peer-status" class="status">Waiting for your phone…</p>
         <p id="computer-pair-hint" class="pair-hint hidden" role="note">Open your phone’s <strong>Camera</strong> and point it at the code, then tap the link that appears. No app needed.</p>
@@ -294,7 +310,7 @@
 
       <section id="phone" class="card phone hidden">
         <div class="topline"><p id="phone-kicker" class="kicker">You’re connected</p><div class="topline-pills"><span id="phone-e2ee-badge" class="pill e2ee-badge hidden" title="End-to-End Encrypted (Zero-Knowledge AES-256-GCM for text and files sent from the app)">🔒 E2EE</span><span id="phone-timer" class="pill"></span></div></div>
-        <h1 id="phone-title">Send it to your computer.</h1>
+        <h2 id="phone-title" class="view-title">Send it to your computer.</h2>
         <p id="phone-peer-status" class="status-msg" aria-live="polite"></p>
 
         <!-- Pair Card (shown while no computer is in the room) -->
@@ -557,6 +573,10 @@
             <summary>How is it different from AirDrop?</summary>
             <p>AirDrop only works between Apple devices that are near each other. Handoff works between any phone and any computer, over any network, without installing anything.</p>
           </details>
+          <details>
+            <summary>Is this Apple’s Handoff feature?</summary>
+            <p>No. Handoff at handoffdrop.app (sometimes written HandoffDrop) is an independent, open-source web app. It isn’t made by Apple and isn’t related to the Handoff feature built into Apple devices, which only works between Apple devices signed in to the same Apple Account.</p>
+          </details>
         </div>
       </section>
 
@@ -586,6 +606,10 @@
           <a href="/computer-to-computer" target="_blank" rel="noopener">Computer to computer</a>
           <span class="sep">·</span>
           <a href="/send-to-any-computer" target="_blank" rel="noopener">Any computer</a>
+          <span class="sep">·</span>
+          <a href="/snapdrop-alternative" target="_blank" rel="noopener">vs Snapdrop &amp; PairDrop</a>
+          <span class="sep">·</span>
+          <a href="/localsend-alternative" target="_blank" rel="noopener">vs LocalSend</a>
         </nav>
         <p class="site-footer-copy site-footer-telemetry">
           Handoff records anonymous usage counts and error reports to help improve it.
