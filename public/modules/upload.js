@@ -15,6 +15,7 @@ import { createChunkedEncryptor, CHUNK_SIZE } from "./chunkedCrypto.js";
 import { allPeersSupport, anyIosPeerLacks, otherPeers } from "./peers.js";
 import { acquireWakeLock, releaseWakeLock } from "./wakeLock.js";
 import { logFileTransfer } from "./usage.js";
+import { putWithRetry } from "./storagePut.js";
 
 const SINGLE_SHOT_E2EE_MAX = 100 * 1024 * 1024; // legacy whole-file encryption (old peers)
 const PART_CONCURRENCY = 3;
@@ -144,7 +145,7 @@ async function uploadChunkedEncrypted({ file, fileId, targetRoomId, onProgress, 
   } catch (err) {
     signApi({ action: "multipart-abort", roomId: targetRoomId, storagePath, uploadId }).catch(() => {});
     if (abortSignal?.aborted) throw abortedError();
-    logErrorToSupabase("upload_chunked_error", err, { fileSize: file.size });
+    err.chunked = true; // noted in the error report for the file
     throw err;
   } finally {
     abortSignal?.removeEventListener("abort", onAbort);
@@ -157,7 +158,6 @@ async function uploadChunkedEncrypted({ file, fileId, targetRoomId, onProgress, 
 
 function uploadSingleShot({ file, fileId, targetRoomId, onProgress, abortSignal }) {
   return new Promise(async (resolve, reject) => {
-    let xhr = null;
     let isAborted = false;
     let storagePath = null;
 
@@ -176,9 +176,6 @@ function uploadSingleShot({ file, fileId, targetRoomId, onProgress, abortSignal 
     const handleAbort = async () => {
       if (isAborted) return;
       isAborted = true;
-      if (xhr) {
-        try { xhr.abort(); } catch (_) {}
-      }
       await cleanupStorage();
       const err = new Error("Upload aborted");
       err.name = "AbortError";
@@ -240,54 +237,21 @@ function uploadSingleShot({ file, fileId, targetRoomId, onProgress, abortSignal 
         return reject(err);
       }
 
-      // 2. Stream directly to Cloudflare R2 via XMLHttpRequest with progress tracking
-      xhr = new XMLHttpRequest();
-      xhr.open("PUT", signData.uploadUrl, true);
-      xhr.setRequestHeader("Content-Type", isEncrypted ? "application/octet-stream" : (file.type || "application/octet-stream"));
+      // 2. Stream directly to Cloudflare R2 with progress tracking, retrying brief failures
+      await putWithRetry({
+        url: signData.uploadUrl,
+        body: payloadToSend,
+        contentType: isEncrypted ? "application/octet-stream" : (file.type || "application/octet-stream"),
+        onProgress,
+        abortSignal,
+        onRetry: (err, attempt) => recordDiagnostic("upload", `Upload retry ${attempt}: ${err.message}`, { size: file.size })
+      });
 
-      xhr.upload.onprogress = (evt) => {
-        if (isAborted || abortSignal?.aborted) return;
-        if (evt.lengthComputable && typeof onProgress === "function") {
-          onProgress(evt.loaded, evt.total);
-        }
-      };
-
-      xhr.onload = () => {
-        if (abortSignal) abortSignal.removeEventListener("abort", handleAbort);
-        if (isAborted || abortSignal?.aborted) {
-          cleanupStorage();
-          const err = new Error("Upload aborted");
-          err.name = "AbortError";
-          return reject(err);
-        }
-
-        if (xhr.status >= 200 && xhr.status < 300) {
-          state.roomUploadedFiles.add(storagePath);
-          recordDiagnostic("upload", `Uploaded ${file.name}`, { size: file.size, isEncrypted });
-          resolve({ downloadUrl: signData.downloadUrl, storagePath, isEncrypted });
-        } else {
-          console.error("R2 PUT error:", xhr.status, xhr.responseText);
-          logErrorToSupabase("upload_r2_error", new Error(`R2 upload status ${xhr.status}`), {
-            fileSize: file.size
-          });
-          cleanupStorage();
-          reject(new Error(`Storage upload failed (${xhr.status})`));
-        }
-      };
-
-      xhr.onerror = () => {
-        if (abortSignal) abortSignal.removeEventListener("abort", handleAbort);
-        if (isAborted || abortSignal?.aborted) {
-          cleanupStorage();
-          const err = new Error("Upload aborted");
-          err.name = "AbortError";
-          return reject(err);
-        }
-        cleanupStorage();
-        reject(new Error("Network error during file upload to storage"));
-      };
-
-      xhr.send(payloadToSend);
+      if (isAborted) return; // cancelled just as it finished: handleAbort already cleaned up and rejected
+      abortSignal?.removeEventListener("abort", handleAbort);
+      state.roomUploadedFiles.add(storagePath);
+      recordDiagnostic("upload", `Uploaded ${file.name}`, { size: file.size, isEncrypted });
+      resolve({ downloadUrl: signData.downloadUrl, storagePath, isEncrypted });
     } catch (err) {
       if (abortSignal) abortSignal.removeEventListener("abort", handleAbort);
       if (isAborted || abortSignal?.aborted) {
@@ -295,6 +259,7 @@ function uploadSingleShot({ file, fileId, targetRoomId, onProgress, abortSignal 
         aErr.name = "AbortError";
         return reject(aErr);
       }
+      cleanupStorage();
       reject(err);
     }
   });
@@ -313,6 +278,17 @@ export async function cleanupRoomStorage(targetRoomId) {
   } catch (err) {
     console.warn("Storage cleanup error:", err);
   }
+}
+
+/** The status line once a batch is done. Failures are always mentioned, even when other files were sent. */
+export function batchResultMessage({ sent, failed, cancelled, deviceName }) {
+  const files = (n) => `${n} file${n === 1 ? "" : "s"}`;
+  if (sent === 0 && failed > 0) return "File transfer failed.";
+  if (sent === 0) return cancelled > 0 ? "Upload cancelled." : "";
+  const parts = [`Sent ${files(sent)} to ${deviceName}.`];
+  if (failed > 0) parts.push(`${files(failed)} failed.`);
+  else if (cancelled > 0) parts.push("Cancelled remaining.");
+  return parts.join(" ");
 }
 
 export function setupFileUpload({
@@ -352,7 +328,6 @@ export function setupFileUpload({
 
   let completedBatchBytes = 0;
   let completedCount = 0;
-  let failedCount = 0;
   let cancelledCount = 0;
 
   function renderStagedFiles() {
@@ -508,7 +483,8 @@ export function setupFileUpload({
     });
 
     previewListEl.appendChild(chipsContainer);
-    sendBtn.classList.add("hidden");
+    // Files left after a batch with failures keep their retry button, e.g. when one of them is removed
+    sendBtn.classList.toggle("hidden", isUploading || failedFiles.size === 0);
   }
 
   async function addFiles(fileList) {
@@ -798,10 +774,10 @@ export function setupFileUpload({
         } else {
           console.error(`Upload of ${originalName} failed:`, err);
           logErrorToSupabase("upload_file_failed", err, {
-            fileSize: size
+            fileSize: size,
+            ...(err.chunked ? { chunked: true } : {})
           });
           failed = true;
-          failedCount++;
           failedFiles.add(fileToUpload);
           const badge = chipBadgeMap.get(fileToUpload);
           if (badge) {
@@ -838,28 +814,28 @@ export function setupFileUpload({
 
       if (completedCount > 0) {
         recordDiagnostic("upload", `Batch upload completed (${completedCount} sent)`);
-        const sentMsg = completedCount === 1
-          ? `Sent 1 file to ${currentTargetDeviceName}.`
-          : `Sent ${completedCount} files to ${currentTargetDeviceName}.`;
-        setStatus(
-          statusEl,
-          cancelledCount > 0 ? `${sentMsg} Cancelled remaining.` : sentMsg
-        );
-      } else if (cancelledCount > 0 && failedCount === 0) {
-        setStatus(statusEl, "Upload cancelled.");
-      } else if (failedCount > 0) {
+      }
+      setStatus(statusEl, batchResultMessage({
+        sent: completedCount,
+        failed: failedFiles.size,
+        cancelled: cancelledCount,
+        deviceName: currentTargetDeviceName
+      }));
+
+      if (failedFiles.size > 0) {
         if (statusEl) {
-          statusEl.innerHTML = `File transfer failed. <button type="button" class="diagnostics-link" id="${statusEl.id}-diag-btn">Copy diagnostics</button>`;
-          const diagBtn = document.getElementById(`${statusEl.id}-diag-btn`);
-          if (diagBtn) {
-            diagBtn.addEventListener("click", async () => {
-              const res = await copyDiagnostics();
-              diagBtn.textContent = res.success ? "✓ Copied!" : "✓ Report generated!";
-              setTimeout(() => {
-                diagBtn.textContent = "Copy diagnostics";
-              }, 2500);
-            });
-          }
+          const diagBtn = document.createElement("button");
+          diagBtn.type = "button";
+          diagBtn.className = "diagnostics-link";
+          diagBtn.textContent = "Copy diagnostics";
+          diagBtn.addEventListener("click", async () => {
+            const res = await copyDiagnostics();
+            diagBtn.textContent = res.success ? "✓ Copied!" : "✓ Report generated!";
+            setTimeout(() => {
+              diagBtn.textContent = "Copy diagnostics";
+            }, 2500);
+          });
+          statusEl.append(" ", diagBtn);
         }
         sendBtn.textContent = "Retry upload";
         sendBtn.disabled = false;
@@ -885,7 +861,6 @@ export function setupFileUpload({
     holdScreenAwake();
     completedBatchBytes = 0;
     completedCount = 0;
-    failedCount = 0;
     cancelledCount = 0;
     failedFiles.clear();
 
