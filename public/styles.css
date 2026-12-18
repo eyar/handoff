@@ -2517,3 +2517,151 @@ body.maintenance-mode textarea {
   font-size: 0.85rem;
   color: #64748b;
 }
+
+/* "Share an idea" nudge and form */
+.idea-nudge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 4px;
+  margin: 10px 0 0;
+  padding: 8px 4px 6px 12px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.idea-nudge.hidden {
+  display: none;
+}
+
+.idea-nudge span {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.idea-nudge .idea-nudge-dismiss {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.idea-nudge .idea-nudge-link {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  padding-left: 0;
+}
+
+.idea-nudge-link,
+.idea-nudge-dismiss {
+  background: none;
+  padding: 4px 8px;
+  min-height: 32px;
+  font-size: 0.85rem;
+}
+
+.idea-nudge-link {
+  color: #166534;
+  text-decoration: underline;
+}
+
+.idea-nudge-dismiss {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.idea-card {
+  background: #ffffff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  cursor: default;
+  animation: modalPop 0.25s ease-out;
+}
+
+.idea-title {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+.idea-desc {
+  margin: 0 0 16px;
+  color: #475569;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.idea-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.idea-optional {
+  font-weight: 400;
+  color: #64748b;
+}
+
+.idea-card input[type="email"] {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.idea-card input[type="email"]:focus {
+  outline: none;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.idea-count {
+  margin: 4px 0 10px;
+  min-height: 1em;
+  text-align: right;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.idea-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.idea-error {
+  margin: 8px 0 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: #b91c1c;
+}
+
+.idea-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.idea-privacy {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.idea-privacy a {
+  color: #166534;
+}

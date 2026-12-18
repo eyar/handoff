@@ -302,7 +302,8 @@ export function setupFileUpload({
   progressBarEl = null,
   progressTextEl = null,
   cancelBtnEl = null,
-  shouldConvertHeic = () => false
+  shouldConvertHeic = () => false,
+  onSent = null
 }) {
   let stagedFiles = [];
   let isUploading = false;
@@ -814,6 +815,7 @@ export function setupFileUpload({
 
       if (completedCount > 0) {
         recordDiagnostic("upload", `Batch upload completed (${completedCount} sent)`);
+        onSent?.();
       }
       setStatus(statusEl, batchResultMessage({
         sent: completedCount,
