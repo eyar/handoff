@@ -221,6 +221,11 @@
           </div>
           <button id="desktop-file-send" class="primary full-width hidden">Send files to phone</button>
           <p id="desktop-file-status" class="status-msg" aria-live="polite"></p>
+          <p class="idea-nudge hidden" id="desktop-idea-nudge">
+            <span>Got an idea for Handoff, or something that annoyed you?</span>
+            <button type="button" class="idea-nudge-link" data-open-idea>Share an idea</button>
+            <button type="button" class="idea-nudge-dismiss" aria-label="Don't ask again">✕</button>
+          </p>
         </div>
 
         <!-- Received Files section -->
@@ -446,6 +451,11 @@
           </div>
           <button id="phone-file-send" class="primary full-width hidden">Send files to computer</button>
           <p id="phone-file-status" class="status-msg" aria-live="polite"></p>
+          <p class="idea-nudge hidden" id="phone-idea-nudge">
+            <span>Got an idea for Handoff, or something that annoyed you?</span>
+            <button type="button" class="idea-nudge-link" data-open-idea>Share an idea</button>
+            <button type="button" class="idea-nudge-dismiss" aria-label="Don't ask again">✕</button>
+          </p>
         </div>
 
         <div class="divider"><span>or send text</span></div>
@@ -592,6 +602,8 @@
           <span class="sep">·</span>
           <a href="/accessibility.html" target="_blank" rel="noopener">Accessibility</a>
           <span class="sep">·</span>
+          <button type="button" class="footer-btn-link" data-open-idea>Share an idea</button>
+          <span class="sep">·</span>
           <button type="button" id="copy-diagnostics-btn" class="footer-btn-link" title="Copy troubleshooting diagnostic report">Diagnostics</button>
         </div>
         <nav class="site-footer-links" aria-label="Guides">
@@ -663,6 +675,35 @@
           Both computers are now directly linked. Your phone is disconnecting so you can transfer files between your computers.
         </p>
         <button type="button" id="bridge-done-btn" class="primary full-width">Done</button>
+      </div>
+    </div>
+
+    <div id="idea-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="idea-title">
+      <div class="idea-card">
+        <form id="idea-form" novalidate>
+          <h2 id="idea-title" class="idea-title">Share an idea</h2>
+          <p class="idea-desc">What should Handoff do next, or what got in your way? Every idea is read by the developer.</p>
+          <label for="idea-text" class="idea-label">Your idea</label>
+          <textarea id="idea-text" maxlength="500" rows="4" required placeholder="e.g. Let me send a whole folder at once"></textarea>
+          <p id="idea-count" class="idea-count" aria-live="polite"></p>
+          <label for="idea-email" class="idea-label">Email <span class="idea-optional">(optional, only if you'd like a reply)</span></label>
+          <input id="idea-email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" />
+          <div class="idea-trap" aria-hidden="true">
+            <label for="idea-website">Website</label>
+            <input id="idea-website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <p id="idea-error" class="idea-error" role="alert"></p>
+          <div class="idea-actions">
+            <button type="button" class="secondary" data-close-idea>Cancel</button>
+            <button type="submit" id="idea-send" class="primary">Send idea</button>
+          </div>
+          <p class="idea-privacy">Please don't include personal details. Ideas are kept for 90 days. <a href="/privacy.html#ideas" target="_blank" rel="noopener">Privacy</a></p>
+        </form>
+        <div id="idea-thanks" class="idea-thanks hidden">
+          <h2 class="idea-title">Thanks!</h2>
+          <p class="idea-desc">Your idea was sent. Thanks for helping make Handoff better.</p>
+          <button type="button" id="idea-thanks-close" class="primary full-width" data-close-idea>Done</button>
+        </div>
       </div>
     </div>
 

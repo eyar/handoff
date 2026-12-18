@@ -14,7 +14,11 @@ interface ErrorRecord {
   user_agent?: string | null;
 }
 
+// Ideas from the "Share an idea" form arrive here too, with the idea as the message
+const isIdea = (record: ErrorRecord) => record.event_type === "feature_idea";
+
 async function sendDiscordNotification(webhookUrl: string, record: ErrorRecord) {
+  if (isIdea(record)) return sendDiscordIdea(webhookUrl, record);
   const eventType = record.event_type || "unknown_error";
   const errorMessage = record.error_message || "No error message provided";
   const roomId = record.room_id || "None";
@@ -75,8 +79,38 @@ async function sendDiscordNotification(webhookUrl: string, record: ErrorRecord) 
   return { ok: res.ok, status: res.status, statusText: res.statusText };
 }
 
+async function sendDiscordIdea(webhookUrl: string, record: ErrorRecord) {
+  const wantsReply = record.error_details?.wantsReply === true;
+  const payload = {
+    username: "Handoff Telemetry",
+    embeds: [
+      {
+        title: "💡 New idea for Handoff",
+        description: (record.error_message || "").slice(0, 1000),
+        color: 0x0ea5e9,
+        footer: { text: wantsReply ? "Left an email for a reply: see feature_ideas" : "No reply address" },
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+  const res = await fetch(webhookUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return { ok: res.ok, status: res.status, statusText: res.statusText };
+}
+
 async function sendNtfyNotification(topic: string, record: ErrorRecord, customUrl?: string) {
   const ntfyUrl = customUrl || `https://ntfy.sh/${topic}`;
+  if (isIdea(record)) {
+    const res = await fetch(ntfyUrl, {
+      method: "POST",
+      headers: { "Title": "New idea for Handoff", "Priority": "default", "Tags": "bulb" },
+      body: (record.error_message || "").slice(0, 1000),
+    });
+    return { ok: res.ok, status: res.status, statusText: res.statusText };
+  }
   const eventType = record.event_type || "unknown_error";
   const errorMessage = record.error_message || "No error message provided";
   const roomId = record.room_id || "None";

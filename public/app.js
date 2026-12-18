@@ -71,6 +71,7 @@ import { startVisit, entryPoint, checkUnpairedLater } from "./modules/usage.js";
 import { isIosDevice } from "./modules/peers.js";
 import { sweepStaleDecryptedFiles } from "./modules/diskDecrypt.js";
 import { armComputerPairingHint, initPhoneSiteLinkButton } from "./modules/pairingHints.js";
+import { initIdeas, showIdeaNudge } from "./modules/ideas.js";
 
 // Initialize global uncaught error and promise rejection telemetry
 initGlobalErrorTracking();
@@ -84,6 +85,7 @@ showExtensionLinks();
 // The Shortcut installs on the phone itself, so only iPhones and iPads are offered it there
 if (isIosDevice()) $("#phone-ios-shortcut-link")?.classList.remove("hidden");
 initPhoneSiteLinkButton();
+initIdeas();
 
 // Initialize File Upload handlers
 state.desktopFileUpload = setupFileUpload({
@@ -96,6 +98,7 @@ state.desktopFileUpload = setupFileUpload({
   progressTextEl: $("#desktop-file-progress-text"),
   cancelBtnEl: $("#desktop-file-cancel"),
   statusEl: $("#desktop-file-status"),
+  onSent: () => showIdeaNudge($("#desktop-idea-nudge")),
   senderDevice: "Computer",
   targetDeviceName: "phone"
 });
@@ -110,6 +113,7 @@ state.phoneFileUpload = setupFileUpload({
   progressTextEl: $("#phone-file-progress-text"),
   cancelBtnEl: $("#phone-file-cancel"),
   statusEl: $("#phone-file-status"),
+  onSent: () => showIdeaNudge($("#phone-idea-nudge")),
   senderDevice: "Phone",
   targetDeviceName: "computer"
 });

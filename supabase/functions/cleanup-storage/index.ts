@@ -222,6 +222,17 @@ Deno.serve(async (req) => {
       }
     } catch (_) {}
 
+    // 5. Ideas from the "Share an idea" form are kept 90 days too
+    let deletedIdeasCount = 0;
+    try {
+      const { data: deletedIdeas, error: ideasDeleteError } = await supabase
+        .from("feature_ideas")
+        .delete()
+        .lt("created_at", ninetyDaysAgo)
+        .select("id");
+      if (!ideasDeleteError) deletedIdeasCount = (deletedIdeas || []).length;
+    } catch (_) {}
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -242,6 +253,9 @@ Deno.serve(async (req) => {
         usageEvents: {
           deletedCount: deletedUsageCount,
           cutoff: ninetyDaysAgo,
+        },
+        featureIdeas: {
+          deletedCount: deletedIdeasCount,
         },
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

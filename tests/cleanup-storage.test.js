@@ -133,3 +133,15 @@ test("cleanup-storage aborts multipart uploads abandoned for over 6 hours", asyn
   const aborts = s3Stub.signed.filter((s) => s.command.type === "AbortMultipartUpload").map((s) => s.command.input.UploadId);
   assert.deepEqual(aborts, ["up-old"]);
 });
+
+test("cleanup-storage deletes ideas older than 90 days and keeps newer ones", async () => {
+  globalThis.fetch = async () => new Response("<ListBucketResult></ListBucketResult>", { status: 200 });
+  const days = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
+  supabaseStub.tables.feature_ideas = [
+    { id: 1, created_at: days(91), idea: "old" },
+    { id: 2, created_at: days(10), idea: "new" }
+  ];
+  const res = await call();
+  assert.equal(res.json.featureIdeas.deletedCount, 1);
+  assert.deepEqual(supabaseStub.tables.feature_ideas.map((r) => r.idea), ["new"]);
+});
