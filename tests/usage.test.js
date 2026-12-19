@@ -188,3 +188,21 @@ test("nothing is logged when the browser sends Global Privacy Control", async ()
     delete navigator.globalPrivacyControl;
   }
 });
+
+test("a site-link tap is counted with its result and the visit's buckets only", async () => {
+  usage.startVisit("direct");
+  usage.logSiteLink("shared");
+  usage.logSiteLink("cancelled");
+  await flush();
+  const taps = rows().filter((r) => r.event === "site_link");
+  assert.deepEqual(taps.map((r) => r.props), [
+    { result: "shared", entry: "direct", os: "ios" },
+    { result: "cancelled", entry: "direct", os: "ios" }
+  ]);
+});
+
+test("a site-link tap before the visit is counted still records the device kind", async () => {
+  usage.logSiteLink("copied");
+  await flush();
+  assert.deepEqual(rows().map((r) => r.props), [{ result: "copied", entry: "unknown", os: "ios" }]);
+});

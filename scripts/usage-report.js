@@ -146,6 +146,14 @@ const sections = {
   unpaired: [`
     SELECT props->>'entry' AS entry, props->>'os' AS os, props->>'server' AS server, COUNT(*) AS visits
     FROM public.usage_events WHERE ${since} AND event = 'unpaired' GROUP BY 1, 2, 3`, "visits DESC"],
+  siteLink: [`
+    SELECT props->>'entry' AS entry, props->>'os' AS os,
+      COUNT(*) AS taps,
+      COUNT(*) FILTER (WHERE props->>'result' = 'shared') AS shared,
+      COUNT(*) FILTER (WHERE props->>'result' = 'copied') AS copied,
+      COUNT(*) FILTER (WHERE props->>'result' = 'cancelled') AS cancelled,
+      COUNT(*) FILTER (WHERE props->>'result' = 'failed') AS failed
+    FROM public.usage_events WHERE ${since} AND event = 'site_link' GROUP BY 1, 2`, "taps DESC"],
   transfers: [`
     SELECT props->>'kind' AS kind, props->>'from' AS sent_from, props->>'pair' AS pair, props->>'size' AS size,
       COUNT(*) AS total,
@@ -206,6 +214,8 @@ printTable("Time from opening to paired", report.waits, ["wait", "paired"]);
 printTable("Pair types", report.pairTypes, ["pair", "os", "peer_ios", "paired"]);
 printTable("Still unpaired after a minute (connected = reached the server, but nobody else was there)",
   report.unpaired, ["entry", "os", "server", "visits"]);
+printTable("\"Send this site to your computer\" taps on phones", report.siteLink,
+  ["entry", "os", "taps", "shared", "copied", "cancelled", "failed"]);
 printTable("Transfers", report.transfers.map((r) => ({ ...r, ok_rate: pct(r.ok, r.total) })),
   ["kind", "sent_from", "pair", "size", "total", "ok", "failed", "cancelled", "ok_rate"]);
 printTable("Errors in the last 48 hours", report.errors, ["event_type", "message", "n"]);
