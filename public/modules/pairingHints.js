@@ -3,6 +3,7 @@
 // with no computer showing a code yet.
 import { $ } from "./dom.js";
 import { state } from "./state.js";
+import { logSiteLink } from "./usage.js";
 
 // Most pairings happen within 30 s, so 20 s without one means the visitor is likely stuck
 export const COMPUTER_HINT_DELAY_MS = 20_000;
@@ -63,6 +64,7 @@ export function initPhoneSiteLinkButton() {
   const label = btn.textContent;
   btn.addEventListener("click", async () => {
     const result = await sendSiteLink();
+    logSiteLink(result);
     const feedback = LINK_BUTTON_FEEDBACK[result];
     if (!feedback) return;
     btn.textContent = feedback;

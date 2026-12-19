@@ -181,3 +181,9 @@ export function logTextTransfer({ role, peers }) {
   saveVisit(visit);
   logEvent("transfer", { kind: "text", from: role, pair: pairType(role, peers), outcome: "ok" });
 }
+
+/** One row per tap on "send this site to your computer": shared, copied, cancelled or failed. */
+export function logSiteLink(result) {
+  const visit = readVisit();
+  logEvent("site_link", { result, entry: visit?.entry || "unknown", os: visit?.os || deviceOs() });
+}
