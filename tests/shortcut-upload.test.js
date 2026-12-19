@@ -25,7 +25,7 @@ async function upload({ size, room, withLength = true, uploadStatus = 200, fileN
       return new Response("{}", { status: uploadStatus });
     }
     if (url.includes("/realtime/v1/api/broadcast")) {
-      broadcasts.push(JSON.parse(init.body).messages[0]);
+      broadcasts.push({ ...JSON.parse(init.body).messages[0], url, key: init.headers.apikey });
       return new Response("{}");
     }
     throw new Error(`unexpected fetch ${url}`);
@@ -120,4 +120,18 @@ test("a name without an extension gets one from the MIME type; a name with one i
   assert.equal((await upload({ size: MB, fileName: "IMG_1234" })).json.fileName, "IMG_1234.mov");
   assert.equal((await upload({ size: MB, fileName: "IMG_1234.MOV" })).json.fileName, "IMG_1234.MOV");
   assert.equal((await upload({ size: MB, fileName: "report.pdf", mimeType: "application/pdf" })).json.fileName, "report.pdf");
+});
+
+test("announces uploads on the project named by REALTIME_PROJECT_URL when it is set", async () => {
+  await upload({ size: 5 * MB, room: ROOM });
+  assert.match(broadcasts[0].url, /^https:\/\/test-project\.supabase\.co\/realtime/);
+  assert.equal(broadcasts[0].key, "service-role");
+
+  env.REALTIME_PROJECT_URL = "https://new-project.supabase.co";
+  env.REALTIME_PROJECT_SERVICE_KEY = "new-service-role";
+  broadcasts = [];
+  await upload({ size: 5 * MB, room: ROOM });
+  assert.match(broadcasts[0].url, /^https:\/\/new-project\.supabase\.co\/realtime/);
+  assert.equal(broadcasts[0].key, "new-service-role");
+  assert.equal(broadcasts[0].topic, `handoff:${ROOM}`);
 });

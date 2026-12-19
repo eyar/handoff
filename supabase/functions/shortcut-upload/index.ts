@@ -130,13 +130,18 @@ Deno.serve(async (req) => {
   const isExplicitRoom = /^[a-z0-9]{10}$/.test(rawRoomId);
   const contentType = (req.headers.get("content-type") || "").toLowerCase();
 
+  // Shortcuts already installed on phones call this function at a fixed address. When the app's realtime
+  // moves to another project, this one keeps receiving uploads and announces them over there.
+  const realtimeUrl = Deno.env.get("REALTIME_PROJECT_URL") || supabaseUrl;
+  const realtimeKey = Deno.env.get("REALTIME_PROJECT_SERVICE_KEY") || serviceRoleKey;
+
   async function broadcast(event: string, payload: unknown, targetRoom: string) {
     try {
-      await fetch(`${supabaseUrl}/realtime/v1/api/broadcast`, {
+      await fetch(`${realtimeUrl}/realtime/v1/api/broadcast`, {
         method: "POST",
         headers: {
-          apikey: serviceRoleKey,
-          Authorization: `Bearer ${serviceRoleKey}`,
+          apikey: realtimeKey,
+          Authorization: `Bearer ${realtimeKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({

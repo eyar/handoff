@@ -19,6 +19,8 @@ import sys
 
 DEV = "--dev" in sys.argv
 
+# Still the old Tokyo project: Handoff moved to Frankfurt (ttcvyqpydbdqeqtwckod) on 2026-12-19, but installed Shortcuts
+# keep this address, and the function there relays uploads to the new project (REALTIME_PROJECT_URL).
 BASE_ENDPOINT = "https://kljzghiiovsvymixqgrf.supabase.co/functions/v1/shortcut-upload"
 ENDPOINT = f"{BASE_ENDPOINT}?host=tunnel.handoffdrop.app" if DEV else BASE_ENDPOINT
 

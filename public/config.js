@@ -17,9 +17,9 @@ const LOCAL_SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
 // Production values
-const PROD_SUPABASE_URL = "https://kljzghiiovsvymixqgrf.supabase.co";
+const PROD_SUPABASE_URL = "https://ttcvyqpydbdqeqtwckod.supabase.co";
 const PROD_SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_CrO5DO9HYvrCJUrkow24AQ_uB14CVX2";
+  "sb_publishable_H5HQ3B4DmBzV7uo0-MuW4Q_pufZ4o47";
 
 export const SUPABASE_URL = isLocal ? LOCAL_SUPABASE_URL : PROD_SUPABASE_URL;
 export const SUPABASE_PUBLISHABLE_KEY = isLocal

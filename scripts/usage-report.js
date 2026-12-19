@@ -7,7 +7,7 @@ import path from "node:path";
 import { exec } from "node:child_process";
 import { promisify } from "node:util";
 
-const PROJECT_REF = "kljzghiiovsvymixqgrf";
+const PROJECT_REF = "ttcvyqpydbdqeqtwckod"; // Frankfurt (eu-central-1) since 2026-12-19
 
 const rawArgs = process.argv.slice(2);
 const isLocal = rawArgs.some((a) => a === "--local" || a === "local" || a === "-l");
