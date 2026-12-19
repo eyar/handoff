@@ -1,6 +1,14 @@
 name = "handoff"
 compatibility_date = "2024-09-01"
 pages_build_output_dir = "./public"
+main = "worker/index.js"
+
+[vars]
+# Where /api/shortcut forwards to. Change this when the backend moves; installed Shortcuts keep working.
+SUPABASE_FUNCTIONS_URL = "https://ttcvyqpydbdqeqtwckod.supabase.co/functions/v1"
 
 [assets]
 directory = "./public"
+binding = "STATIC_ASSETS"
+# Only the Shortcut address runs the Worker; every other request is served straight from public/
+run_worker_first = ["/api/*"]

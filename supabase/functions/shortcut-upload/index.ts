@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "npm:@aws-sdk/client-s3@3.658.1";
+import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand, DeleteObjectCommand } from "npm:@aws-sdk/client-s3@3.658.1";
 import { getSignedUrl } from "npm:@aws-sdk/s3-request-presigner@3.658.1";
 
 const corsHeaders: Record<string, string> = {
@@ -81,6 +81,26 @@ function getBucketName() {
   return Deno.env.get("R2_BUCKET_NAME") || "handoff-files";
 }
 
+// Three-step Shortcut upload (start → PUT straight to R2 → finish), so files skip the ~100 MB request limit
+// of the handoffdrop.app address the Shortcut calls. The finish link carries an HMAC of the storage path,
+// so only the upload that was started can be finished.
+const SHORTCUT_UPLOAD_PATH = /^[a-z0-9]{10}\/[a-z0-9-]{10}-shortcut-upload$/;
+const START_UPLOAD_TTL_SECONDS = 15 * 60;
+
+async function signPath(path: string, secret: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(path)));
+  return Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function pathTokenIsValid(path: string, token: string, secret: string) {
+  const expected = await signPath(path, secret);
+  if (token.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ token.charCodeAt(i);
+  return diff === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
@@ -157,6 +177,89 @@ Deno.serve(async (req) => {
     } catch (err) {
       console.warn("Realtime broadcast warning:", err);
     }
+  }
+
+  const step = url.searchParams.get("step");
+  if (step === "start" || step === "finish") {
+    const s3 = getR2Client();
+    if (!s3) return jsonResponse({ error: "R2 storage configuration missing on server" }, 500);
+    const bucket = getBucketName();
+    const failed = (error: string, status: number) =>
+      jsonResponse({ success: false, error, redirectUrl: `${appBaseUrl}/?error=upload_failed` }, status);
+
+    if (step === "start") {
+      const folder = crypto.randomUUID().replace(/-/g, "").slice(0, 10).toLowerCase();
+      const storagePath = `${folder}/${crypto.randomUUID().slice(0, 10)}-shortcut-upload`;
+      const uploadUrl = await getSignedUrl(s3, new PutObjectCommand({ Bucket: bucket, Key: storagePath }), {
+        expiresIn: START_UPLOAD_TTL_SECONDS,
+      });
+      // The address the Shortcut called (the handoffdrop.app forwarder says so), else this function's own
+      const forwardedFrom = req.headers.get("x-public-endpoint") || "";
+      const endpoint = /^https:\/\/(tunnel\.)?handoffdrop\.app\/api\/shortcut$/.test(forwardedFrom)
+        ? forwardedFrom
+        : `${supabaseUrl}/functions/v1/shortcut-upload`;
+      const finish = new URL(endpoint);
+      finish.searchParams.set("step", "finish");
+      finish.searchParams.set("path", storagePath);
+      finish.searchParams.set("token", await signPath(storagePath, serviceRoleKey));
+      if (allowedHosts.includes(requestedHost)) finish.searchParams.set("host", requestedHost);
+      return jsonResponse({ success: true, uploadUrl, finishUrl: finish.toString() });
+    }
+
+    const storagePath = url.searchParams.get("path") || "";
+    const token = url.searchParams.get("token") || "";
+    if (!SHORTCUT_UPLOAD_PATH.test(storagePath) || !(await pathTokenIsValid(storagePath, token, serviceRoleKey))) {
+      return failed("Unknown upload", 400);
+    }
+
+    let head: any;
+    try {
+      head = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: storagePath }));
+    } catch (_) {
+      return failed("The file didn't reach storage", 404);
+    }
+    const size = Number(head?.ContentLength || 0);
+    const mimeType = String(head?.ContentType || "application/octet-stream").split(";")[0].trim() || "application/octet-stream";
+
+    if (size > MAX_FILE_SIZE) {
+      await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: storagePath })).catch(() => {});
+      return jsonResponse({
+        success: false,
+        error: "File exceeds 1.5 GB maximum transfer limit",
+        redirectUrl: `${appBaseUrl}/?error=oversized&size=${size}`,
+      }, 400);
+    }
+
+    const fileName = `shared-file-${Date.now()}.${extensionForMime(mimeType)}`;
+    const fileId = storagePath.split("/")[1].slice(0, 10);
+    const downloadUrl = await getSignedUrl(s3, new GetObjectCommand({
+      Bucket: bucket,
+      Key: storagePath,
+      ResponseContentDisposition: `attachment; filename="${encodeURIComponent(fileName)}"`,
+      ResponseContentType: mimeType,
+    }), { expiresIn: PRESIGNED_URL_TTL_SECONDS });
+
+    const params = new URLSearchParams({
+      staged: fileId,
+      name: fileName,
+      size: String(size),
+      type: mimeType,
+      fileUrl: downloadUrl,
+      path: storagePath,
+    });
+    return jsonResponse({
+      success: true,
+      staged: true,
+      type: "file",
+      fileId,
+      fileName,
+      mimeType,
+      size,
+      storagePath,
+      downloadUrl,
+      redirectUrl: `${appBaseUrl}/?${params.toString()}`,
+      message: `✓ Uploaded "${fileName}". Opening Handoff...`,
+    });
   }
 
   // 1. JSON payload: Text or Link Sync

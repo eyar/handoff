@@ -135,3 +135,59 @@ test("announces uploads on the project named by REALTIME_PROJECT_URL when it is 
   assert.equal(broadcasts[0].key, "new-service-role");
   assert.equal(broadcasts[0].topic, `handoff:${ROOM}`);
 });
+
+async function step(query, headers = {}) {
+  globalThis.fetch = async (url) => { throw new Error(`unexpected fetch ${url}`); };
+  const res = await handler(new Request(`http://localhost/shortcut-upload?${query}`, { method: "POST", headers }));
+  return { status: res.status, json: await res.json() };
+}
+
+test("three-step upload: start hands out an R2 upload link and a signed finish link on handoffdrop.app", async () => {
+  const start = await step("step=start", { "x-public-endpoint": "https://handoffdrop.app/api/shortcut" });
+  assert.equal(start.status, 200);
+  assert.match(start.json.uploadUrl, /r2\.cloudflarestorage\.com\/[a-z0-9]{10}\/[a-z0-9-]{10}-shortcut-upload\?/);
+  const finish = new URL(start.json.finishUrl);
+  assert.equal(`${finish.origin}${finish.pathname}`, "https://handoffdrop.app/api/shortcut");
+  assert.equal(finish.searchParams.get("step"), "finish");
+  assert.match(finish.searchParams.get("token"), /^[0-9a-f]{64}$/);
+
+  // The phone PUTs the file to R2, then calls the finish link
+  s3Stub.objects[finish.searchParams.get("path")] = { ContentLength: 700 * MB, ContentType: "video/quicktime" };
+  const done = await step(finish.search.slice(1));
+  assert.equal(done.status, 200);
+  assert.equal(done.json.staged, true);
+  assert.equal(done.json.size, 700 * MB);
+  assert.match(done.json.fileName, /^shared-file-\d+\.mov$/);
+  const redirect = new URL(done.json.redirectUrl);
+  assert.equal(redirect.origin, "https://handoffdrop.app");
+  assert.equal(redirect.searchParams.get("path"), finish.searchParams.get("path"));
+  assert.match(redirect.searchParams.get("fileUrl"), /r2\.cloudflarestorage\.com/);
+});
+
+test("the finish link only works for the upload that was started, and only once the file is there", async () => {
+  const finish = new URL((await step("step=start")).json.finishUrl);
+  assert.match(finish.href, /^https:\/\/test-project\.supabase\.co\/functions\/v1\/shortcut-upload\?/);
+
+  const tampered = new URL(finish);
+  tampered.searchParams.set("path", "aaaaaaaaaa/bbbbbbbbbb-shortcut-upload");
+  assert.equal((await step(tampered.search.slice(1))).status, 400);
+
+  const missing = await step(finish.search.slice(1));
+  assert.equal(missing.status, 404);
+  assert.match(missing.json.redirectUrl, /error=upload_failed/);
+});
+
+test("a finished upload over 1.5 GB is deleted and reported as too large", async () => {
+  const finish = new URL((await step("step=start")).json.finishUrl);
+  const path = finish.searchParams.get("path");
+  s3Stub.objects[path] = { ContentLength: 1600 * MB, ContentType: "video/quicktime" };
+  const res = await step(finish.search.slice(1));
+  assert.equal(res.status, 400);
+  assert.match(res.json.redirectUrl, /error=oversized/);
+  assert.ok(s3Stub.commands.some((c) => c.type === "DeleteObject" && c.input.Key === path));
+});
+
+test("a finish address the forwarder didn't vouch for is not used", async () => {
+  const start = await step("step=start", { "x-public-endpoint": "https://evil.example/api/shortcut" });
+  assert.match(start.json.finishUrl, /^https:\/\/test-project\.supabase\.co\//);
+});

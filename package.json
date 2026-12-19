@@ -7,7 +7,7 @@
     "dev": "serve public -c serve.json -l 3000",
     "start": "serve public -c serve.json -l 3000",
     "build": "node build.js",
-    "lint": "node --check public/app.js && node --check public/modules/*.js",
+    "lint": "node --check public/app.js && node --check public/modules/*.js && node --check worker/index.js",
     "test": "node --import ./tests/helpers/register.mjs --test tests/*.test.js",
     "tunnel": "cloudflared tunnel run handoff",
     "tunnel:quick": "cloudflared tunnel --url http://localhost:3000",

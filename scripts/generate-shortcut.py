@@ -19,10 +19,20 @@ import sys
 
 DEV = "--dev" in sys.argv
 
-# Still the old Tokyo project: Handoff moved to Frankfurt (ttcvyqpydbdqeqtwckod) on 2026-12-19, but installed Shortcuts
-# keep this address, and the function there relays uploads to the new project (REALTIME_PROJECT_URL).
-BASE_ENDPOINT = "https://kljzghiiovsvymixqgrf.supabase.co/functions/v1/shortcut-upload"
-ENDPOINT = f"{BASE_ENDPOINT}?host=tunnel.handoffdrop.app" if DEV else BASE_ENDPOINT
+# The Shortcut's permanent address: worker/index.js forwards it to the backend, so the backend can move without
+# anyone reinstalling. (Shortcuts installed before December 2026 call the old Tokyo project's function directly.)
+# The dev tunnel serves public/ without the Worker, so the dev Shortcut calls the function itself.
+ENDPOINT = (
+    "https://ttcvyqpydbdqeqtwckod.supabase.co/functions/v1/shortcut-upload?host=tunnel.handoffdrop.app"
+    if DEV
+    else "https://handoffdrop.app/api/shortcut"
+)
+
+
+def endpoint(step=None):
+    if not step:
+        return ENDPOINT
+    return f"{ENDPOINT}{'&' if '?' in ENDPOINT else '?'}step={step}"
 
 ICON_COLOR = 4271458815 if DEV else 431817727  # Orange (#ea580c) for Dev, Emerald (#15803d) for prod
 UNSIGNED_PATH = "scratch/handoff_dev_unsigned.shortcut" if DEV else "scratch/handoff_unsigned.shortcut"
@@ -35,6 +45,28 @@ def output_of(uuid, name):
     return {
         "Value": {"Type": "ActionOutput", "OutputUUID": uuid, "OutputName": name},
         "WFSerializationType": "WFTextTokenAttachment",
+    }
+
+
+def variable_text(uuid, name="Dictionary Value"):
+    """A text field filled in from an earlier action's output (here: a URL handed back by the server)."""
+    return {
+        "Value": {
+            "string": "￼",
+            "attachmentsByRange": {"{0, 1}": {"Type": "ActionOutput", "OutputUUID": uuid, "OutputName": name}},
+        },
+        "WFSerializationType": "WFTextTokenString",
+    }
+
+
+def get_value(uuid, key, from_uuid):
+    return {
+        "WFWorkflowActionIdentifier": "is.workflow.actions.getvalueforkey",
+        "WFWorkflowActionParameters": {
+            "UUID": uuid,
+            "WFDictionaryKey": key,
+            "WFInput": {"Type": "Variable", "Variable": output_of(from_uuid, "Contents of URL")},
+        },
     }
 
 
@@ -71,7 +103,7 @@ def post_json(uuid, key):
         "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
         "WFWorkflowActionParameters": {
             "UUID": uuid,
-            "WFURL": ENDPOINT,
+            "WFURL": endpoint(),
             "WFHTTPMethod": "POST",
             "WFHTTPBodyType": "JSON",
             "WFJSONValues": {
@@ -96,17 +128,35 @@ def post_json(uuid, key):
     }
 
 
-def post_file(uuid):
-    return {
-        "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
-        "WFWorkflowActionParameters": {
-            "UUID": uuid,
-            "WFURL": ENDPOINT,
-            "WFHTTPMethod": "POST",
-            "WFHTTPBodyType": "File",
-            "WFRequestVariable": SHORTCUT_INPUT,
+def upload_file():
+    """Files go in three steps so they skip the ~100 MB request limit of the handoffdrop.app address:
+    ask for an upload link, PUT the file straight to storage, then say it's done (which returns redirectUrl)."""
+    return [
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
+            "WFWorkflowActionParameters": {"UUID": "START_UPLOAD", "WFURL": endpoint("start"), "WFHTTPMethod": "POST"},
         },
-    }
+        get_value("GET_UPLOAD_URL", "uploadUrl", "START_UPLOAD"),
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
+            "WFWorkflowActionParameters": {
+                "UUID": "PUT_FILE",
+                "WFURL": variable_text("GET_UPLOAD_URL"),
+                "WFHTTPMethod": "PUT",
+                "WFHTTPBodyType": "File",
+                "WFRequestVariable": SHORTCUT_INPUT,
+            },
+        },
+        get_value("GET_FINISH_URL", "finishUrl", "START_UPLOAD"),
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
+            "WFWorkflowActionParameters": {
+                "UUID": "FINISH_UPLOAD",
+                "WFURL": variable_text("GET_FINISH_URL"),
+                "WFHTTPMethod": "POST",
+            },
+        },
+    ]
 
 
 shortcut_data = {
@@ -138,7 +188,7 @@ shortcut_data = {
         if_type_is("IS_TEXT", "Text"),
         post_json("SEND_TEXT", "text"),
         otherwise("IS_TEXT"),
-        post_file("UPLOAD_ACTION"),
+        *upload_file(),
         end_if("IS_TEXT", "END_IS_TEXT"),
         end_if("IS_URL", "END_IS_URL"),
         # 3. Extract redirectUrl from whichever request ran
