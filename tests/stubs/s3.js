@@ -5,10 +5,13 @@ export const s3Stub = {
   commands: [],
   signed: [],
   listContents: [],
+  // Objects HeadObject finds, by key: { ContentLength, ContentType }
+  objects: {},
   reset() {
     this.commands = [];
     this.signed = [];
     this.listContents = [];
+    this.objects = {};
   }
 };
 
@@ -24,7 +27,19 @@ export class S3Client {
         $metadata: { httpStatusCode: 200 }
       };
     }
+    if (command.type === "HeadObject") {
+      const found = s3Stub.objects[command.input.Key];
+      if (!found) throw Object.assign(new Error("NotFound"), { name: "NotFound", $metadata: { httpStatusCode: 404 } });
+      return { ...found, $metadata: { httpStatusCode: 200 } };
+    }
     return { $metadata: { httpStatusCode: 200 } };
+  }
+}
+
+export class HeadObjectCommand {
+  constructor(input) {
+    this.input = input;
+    this.type = "HeadObject";
   }
 }
 
