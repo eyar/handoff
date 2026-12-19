@@ -14,6 +14,7 @@ Photos, videos and documents are uploaded as files.
 """
 import os
 import plistlib
+import uuid
 import subprocess
 import sys
 
@@ -207,6 +208,26 @@ shortcut_data = {
         },
     ],
 }
+
+
+
+def with_real_uuids(node):
+    """The readable IDs above (e.g. "GET_UPLOAD_URL") become real UUIDs, always the same for the same name.
+    iOS needs real ones: a reference inside a text field (like the upload URL) is dropped otherwise,
+    which shows up as "No URL Specified"."""
+    if isinstance(node, dict):
+        return {
+            k: str(uuid.uuid5(uuid.NAMESPACE_URL, f"handoff-shortcut/{v}")).upper()
+            if k in ("UUID", "OutputUUID", "GroupingIdentifier") and isinstance(v, str)
+            else with_real_uuids(v)
+            for k, v in node.items()
+        }
+    if isinstance(node, list):
+        return [with_real_uuids(v) for v in node]
+    return node
+
+
+shortcut_data = with_real_uuids(shortcut_data)
 
 os.makedirs("public/shortcut", exist_ok=True)
 os.makedirs("scratch", exist_ok=True)
