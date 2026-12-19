@@ -119,6 +119,12 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
+  // On the old Tokyo project (the relay for Shortcuts installed before the move), count each call so we can
+  // tell when old installs have died out. Same anonymous, hour-rounded usage_events row as the app's counts.
+  if (Deno.env.get("REALTIME_PROJECT_URL")) {
+    await supabase.from("usage_events").insert({ event: "transfer", props: { legacy_shortcut: true } }).then(() => {}, () => {});
+  }
+
   // Check Maintenance / Kill Switch
   try {
     const { data: killSwitch } = await supabase
