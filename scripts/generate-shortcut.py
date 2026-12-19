@@ -66,7 +66,8 @@ def get_value(uuid, key, from_uuid):
         "WFWorkflowActionParameters": {
             "UUID": uuid,
             "WFDictionaryKey": key,
-            "WFInput": {"Type": "Variable", "Variable": output_of(from_uuid, "Contents of URL")},
+            # Same shape as the redirectUrl lookup below; the {"Type": "Variable"} wrapper is only for If conditions
+            "WFInput": output_of(from_uuid, "Contents of URL"),
         },
     }
 
