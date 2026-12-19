@@ -8,13 +8,13 @@
  */
 
 const SUPABASE_URL =
-  process.env.SUPABASE_URL || "https://kljzghiiovsvymixqgrf.supabase.co";
+  process.env.SUPABASE_URL || "https://ttcvyqpydbdqeqtwckod.supabase.co";
 
 const SUPABASE_KEY =
   process.env.SUPABASE_KEY ||
   process.env.SUPABASE_ANON_KEY ||
   process.env.SUPABASE_PUBLISHABLE_KEY ||
-  "sb_publishable_CrO5DO9HYvrCJUrkow24AQ_uB14CVX2";
+  "sb_publishable_H5HQ3B4DmBzV7uo0-MuW4Q_pufZ4o47";
 
 async function pingSupabase() {
   const startTime = Date.now();

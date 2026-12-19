@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import { execSync } from "node:child_process";
 
-const PROJECT_REF = "kljzghiiovsvymixqgrf";
+const PROJECT_REF = "ttcvyqpydbdqeqtwckod"; // Frankfurt (eu-central-1) since 2026-12-19
+// The old Tokyo project still runs shortcut-upload for iOS Shortcuts installed before the move, and that
+// function checks its own kill switch, so switching on or off updates both projects.
+const SHORTCUT_RELAY_REF = "kljzghiiovsvymixqgrf";
 
 // Local development values
 const LOCAL_URL = "http://127.0.0.1:54321";
@@ -9,7 +12,7 @@ const LOCAL_KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
 // Hosted / Production values
 const PROD_URL = `https://${PROJECT_REF}.supabase.co`;
-const PROD_KEY = "sb_publishable_CrO5DO9HYvrCJUrkow24AQ_uB14CVX2";
+const PROD_KEY = "sb_publishable_H5HQ3B4DmBzV7uo0-MuW4Q_pufZ4o47";
 
 // Parse arguments flexibly
 const rawArgs = process.argv.slice(2);
@@ -38,10 +41,13 @@ async function fetchStatus(local) {
 }
 
 function executeSql(sql, local) {
-  const targetFlag = local ? "--local" : `--linked --project-ref ${PROJECT_REF}`;
   const sanitizedSql = sql.replace(/"/g, '\\"');
-  const cmd = `supabase db query ${targetFlag} "${sanitizedSql}"`;
-  return execSync(cmd, { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] });
+  const run = (targetFlag) =>
+    execSync(`supabase db query ${targetFlag} "${sanitizedSql}"`, { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] });
+  if (local) return run("--local");
+  const result = run(`--linked --project-ref ${PROJECT_REF}`);
+  run(`--linked --project-ref ${SHORTCUT_RELAY_REF}`);
+  return result;
 }
 
 function printStatus(record, targetName) {

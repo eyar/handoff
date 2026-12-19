@@ -8,8 +8,8 @@
 // Accepts a file download link (…r2.cloudflarestorage.com/…/<room>/<file>?X-Amz-…), an app link
 // (handoffdrop.app/?room=<room>) or a bare 10-character room ID. Several can be passed at once.
 
-const PROD_URL = "https://kljzghiiovsvymixqgrf.supabase.co";
-const PROD_KEY = "sb_publishable_CrO5DO9HYvrCJUrkow24AQ_uB14CVX2";
+const PROD_URL = "https://ttcvyqpydbdqeqtwckod.supabase.co";
+const PROD_KEY = "sb_publishable_H5HQ3B4DmBzV7uo0-MuW4Q_pufZ4o47";
 const ROOM_RE = /^[a-z0-9]{10}$/;
 
 const args = process.argv.slice(2);
