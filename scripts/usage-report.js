@@ -133,6 +133,9 @@ const sections = {
   byDevice: [`
     SELECT props->>'os' AS os, ${funnelColumns}
     FROM public.usage_events WHERE ${since} AND event IN ('visit', 'paired') GROUP BY 1`, "visits DESC"],
+  byEntryDevice: [`
+    SELECT props->>'entry' AS entry, props->>'os' AS os, ${funnelColumns}
+    FROM public.usage_events WHERE ${since} AND event IN ('visit', 'paired') GROUP BY 1, 2`, "entry, visits DESC"],
   waits: [`
     SELECT props->>'wait' AS wait, COUNT(*) AS paired,
       MIN(CASE props->>'wait' WHEN '<30s' THEN 1 WHEN '30s-2m' THEN 2 WHEN '2-10m' THEN 3 ELSE 4 END) AS rank
@@ -193,6 +196,12 @@ console.log("  page_views/cf_visits are Cloudflare Web Analytics page loads in r
 
 printTable("Pairing rate by entry point", report.byEntry.map(withPairRate), ["entry", "visits", "paired", "pair_rate"]);
 printTable("Pairing rate by device", report.byDevice.map(withPairRate), ["os", "visits", "paired", "pair_rate"]);
+printTable("Pairing rate by entry point and device (* = under 20 visits, low confidence)",
+  report.byEntryDevice.map((r) => {
+    const row = withPairRate(r);
+    return r.visits < 20 && row.pair_rate ? { ...row, pair_rate: `${row.pair_rate}*` } : row;
+  }),
+  ["entry", "os", "visits", "paired", "pair_rate"]);
 printTable("Time from opening to paired", report.waits, ["wait", "paired"]);
 printTable("Pair types", report.pairTypes, ["pair", "os", "peer_ios", "paired"]);
 printTable("Still unpaired after a minute (connected = reached the server, but nobody else was there)",
