@@ -191,3 +191,13 @@ test("a finish address the forwarder didn't vouch for is not used", async () => 
   const start = await step("step=start", { "x-public-endpoint": "https://evil.example/api/shortcut" });
   assert.match(start.json.finishUrl, /^https:\/\/test-project\.supabase\.co\//);
 });
+
+test("only the old relay project counts calls from old Shortcuts", async () => {
+  await upload({ size: MB, room: ROOM });
+  assert.equal((supabaseStub.tables.usage_events || []).length, 0);
+
+  env.REALTIME_PROJECT_URL = "https://new-project.supabase.co";
+  env.REALTIME_PROJECT_SERVICE_KEY = "new-service-role";
+  await upload({ size: MB, room: ROOM });
+  assert.deepEqual(supabaseStub.tables.usage_events, [{ event: "transfer", props: { legacy_shortcut: true } }]);
+});
