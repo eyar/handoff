@@ -30,7 +30,7 @@ Ground rules:
 ## 3. Pair a second computer (Tab B)
 
 1. Open a second new tab (**Tab B**) at `https://handoffdrop.app/?room=<ROOM_ID>` using the id from step 2.4.
-2. Within about 10 seconds, check in **both** tabs: the title changes to "Connected to computer", the kicker reads "Computer-to-Computer session", the timer pill says "Live session", and the status says "Connected to other computer. Share text or files anytime."
+2. Within about 10 seconds, check in **both** tabs: the title changes to "Connected to computer", the kicker reads "Computer-to-Computer session", the timer pill says "Live", and the status says "Connected to other computer. Share text or files anytime."
 3. Check the send button label (once files are added) reads "Send files to other computer" and the received-files label reads "Files from other computer".
 
 ## 4. Live text sync
