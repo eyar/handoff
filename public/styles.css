@@ -205,8 +205,10 @@ button:active {
 
 .topline {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
@@ -239,8 +241,41 @@ button:active {
 
 .topline-pills {
   display: flex;
+  flex-wrap: wrap;
+  margin-left: auto;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
+}
+
+.topline-pills .pill {
+  white-space: nowrap;
+}
+
+/* Ends the handoff: on the computer it also shows a new QR code */
+.topline .kicker {
+  white-space: nowrap;
+}
+
+.restart-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9999px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.restart-button:hover {
+  border-color: #94a3b8;
+  color: #0f172a;
 }
 
 .pill.e2ee-badge {

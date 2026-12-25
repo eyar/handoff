@@ -225,10 +225,12 @@ $("#create-room")?.addEventListener("click", () => {
   else phonePairingRoom().then(connectPhoneSession);
 });
 
-// End Room buttons
-[$("#end-room"), $("#phone-end")].forEach((button) => {
-  button?.addEventListener("click", endRoom);
+// Ending on the computer goes straight to a fresh QR code; ending on the phone goes back to the start page
+$("#end-room")?.addEventListener("click", async () => {
+  await endRoom();
+  startComputerSession();
 });
+$("#phone-end")?.addEventListener("click", endRoom);
 
 // Clipboard and Paste event handlers
 window.addEventListener("paste", handleGlobalPaste);
@@ -377,6 +379,7 @@ state.onPhonePresence = (hasPeer) => {
     cardEl?.classList.add("hidden");
     const kickerEl = $("#phone-kicker");
     if (kickerEl) kickerEl.textContent = "You’re connected";
+    $("#phone-end")?.classList.remove("hidden");
     return;
   }
   // A room nobody has joined yet shows the card straight away
@@ -390,6 +393,8 @@ state.onPhonePresence = (hasPeer) => {
     if (phoneTitle) phoneTitle.textContent = "Connect your devices.";
     const kickerEl = $("#phone-kicker");
     if (kickerEl) kickerEl.textContent = "Not paired";
+    // Nothing to disconnect from yet
+    $("#phone-end")?.classList.add("hidden");
     const phoneTimer = $("#phone-timer");
     if (phoneTimer) {
       phoneTimer.textContent = "Waiting";

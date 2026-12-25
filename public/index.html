@@ -153,7 +153,7 @@
       </section>
 
       <section id="computer" class="card computer hidden">
-        <div class="topline"><p id="computer-kicker" class="kicker">Ready to pair</p><div class="topline-pills"><span id="computer-e2ee-badge" class="pill e2ee-badge hidden" title="End-to-End Encrypted (Zero-Knowledge AES-256-GCM for text and files sent from the app)">🔒 E2EE</span><span id="timer" class="pill"></span></div></div>
+        <div class="topline"><p id="computer-kicker" class="kicker">Ready to pair</p><div class="topline-pills"><span id="computer-e2ee-badge" class="pill e2ee-badge hidden" title="End-to-End Encrypted (Zero-Knowledge AES-256-GCM for text and files sent from the app)">🔒 E2EE</span><span id="timer" class="pill"></span><button id="end-room" class="restart-button" type="button" title="Disconnects your phone and shows a new QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><polyline points="3 3 3 8 8 8"></polyline></svg><span>New QR code</span></button></div></div>
         <h2 id="computer-title" class="view-title">Scan this with your phone.</h2>
         <div id="qr" class="qr" aria-label="Pairing QR code"></div>
         <p id="peer-status" class="status">Waiting for your phone…</p>
@@ -310,11 +310,10 @@
           <p id="desktop-text-status" class="status-msg" aria-live="polite"></p>
         </div>
 
-        <button id="end-room" class="link-button">End this handoff</button>
       </section>
 
       <section id="phone" class="card phone hidden">
-        <div class="topline"><p id="phone-kicker" class="kicker">You’re connected</p><div class="topline-pills"><span id="phone-e2ee-badge" class="pill e2ee-badge hidden" title="End-to-End Encrypted (Zero-Knowledge AES-256-GCM for text and files sent from the app)">🔒 E2EE</span><span id="phone-timer" class="pill"></span></div></div>
+        <div class="topline"><p id="phone-kicker" class="kicker">You’re connected</p><div class="topline-pills"><span id="phone-e2ee-badge" class="pill e2ee-badge hidden" title="End-to-End Encrypted (Zero-Knowledge AES-256-GCM for text and files sent from the app)">🔒 E2EE</span><span id="phone-timer" class="pill"></span><button id="phone-end" class="restart-button" type="button" title="Disconnects from your computer">Disconnect</button></div></div>
         <h2 id="phone-title" class="view-title">Send it to your computer.</h2>
         <p id="phone-peer-status" class="status-msg" aria-live="polite"></p>
 
@@ -532,7 +531,6 @@
           </a>
         </div>
 
-        <button id="phone-end" class="link-button">End handoff</button>
         <p class="phone-legal-note">By using this session, you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a>.</p>
       </section>
 

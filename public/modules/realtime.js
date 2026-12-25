@@ -23,7 +23,7 @@ export function onPhoneConnected() {
   if (kicker) kicker.textContent = "Active session";
   const timerEl = $("#timer");
   if (timerEl) {
-    timerEl.textContent = "Live session";
+    timerEl.textContent = "Live";
     timerEl.className = "pill live-pill";
   }
   $("#computer-e2ee-badge")?.classList.toggle("hidden", !state.cryptoKey);
@@ -44,7 +44,7 @@ export function onComputerConnected() {
   if (kicker) kicker.textContent = "Computer-to-Computer session";
   const timerEl = $("#timer");
   if (timerEl) {
-    timerEl.textContent = "Live session";
+    timerEl.textContent = "Live";
     timerEl.className = "pill live-pill";
   }
   $("#computer-e2ee-badge")?.classList.toggle("hidden", !state.cryptoKey);
@@ -244,7 +244,7 @@ export function setupRealtimeChannel(targetRoomId, role) {
         setStatus($("#phone-peer-status") || $("#phone-result") || $("#peer-status"), "");
         const timerEl = role === "phone" ? $("#phone-timer") : $("#timer");
         if (timerEl) {
-          timerEl.textContent = "Live session";
+          timerEl.textContent = "Live";
           timerEl.className = "pill live-pill";
         }
         if (role === "phone") {
@@ -563,7 +563,7 @@ export function setupRealtimeChannel(targetRoomId, role) {
         setStatus($("#phone-peer-status") || $("#phone-result"), "");
         const phoneTimer = $("#phone-timer");
         if (phoneTimer) {
-          phoneTimer.textContent = "Live session";
+          phoneTimer.textContent = "Live";
           phoneTimer.className = "pill live-pill";
         }
         $("#phone-e2ee-badge")?.classList.toggle("hidden", !state.cryptoKey);
@@ -630,7 +630,7 @@ export function setupRealtimeChannel(targetRoomId, role) {
           setStatus($("#phone-peer-status") || $("#phone-result"), "");
           const phoneTimer = $("#phone-timer");
           if (phoneTimer) {
-            phoneTimer.textContent = "Live session";
+            phoneTimer.textContent = "Live";
             phoneTimer.className = "pill live-pill";
           }
           $("#phone-e2ee-badge")?.classList.toggle("hidden", !state.cryptoKey);
@@ -649,7 +649,7 @@ export function setupRealtimeChannel(targetRoomId, role) {
           setStatus($("#phone-peer-status") || $("#phone-result"), "");
           const phoneTimer = $("#phone-timer");
           if (phoneTimer) {
-            phoneTimer.textContent = "Live session";
+            phoneTimer.textContent = "Live";
             phoneTimer.className = "pill live-pill";
           }
           $("#phone-e2ee-badge")?.classList.toggle("hidden", !state.cryptoKey);
